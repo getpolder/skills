@@ -12,6 +12,22 @@ Polder's skills (the Skills database, opened from Settings → Skills) can be wr
    export POLDER_SKILLS_TOKEN=ptn_…
    ```
 
+### More than one workspace
+
+An integration belongs to one workspace. To sync the skills of several workspaces (yours, or those of different accounts), make an integration in each and give all the secrets, separated by commas:
+
+```sh
+export POLDER_SKILLS_TOKEN=ptn_aaa…,ptn_bbb…
+```
+
+They all land in the same folder. If two workspaces have a skill with the same slug, the first token's skill is kept and the other is reported. To keep both, put the workspace's slug in front of every skill name:
+
+```sh
+export POLDER_SKILLS_PREFIX=1   # deploy → acme-deploy, polder-deploy
+```
+
+(`node sync.mjs --prefix` does the same.) Switching the prefix on or off renames the folders on the next sync. If one workspace can't be reached, the others still sync and its skills stay as they were.
+
 ## Pi: sync by itself
 
 Link the extension once:
@@ -73,4 +89,4 @@ To run it on a schedule on a Mac, a `launchd` job in `~/Library/LaunchAgents/nl.
 
 ## What it touches
 
-Each skill gets its own folder named after its slug, with a `SKILL.md` and a `.potion` marker. Only folders with that marker are ever changed or removed. If you already have a skill of your own with the same folder name, it is left alone and reported.
+Each skill gets its own folder named after its slug (with the prefix: `<workspace>-<slug>`), with a `SKILL.md` and a `.potion` marker that records the skill and its workspace. Only folders with that marker are ever changed or removed, and only by a sync that could read their workspace. If you already have a skill of your own with the same folder name, it is left alone and reported.
